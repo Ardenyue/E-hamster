@@ -1,0 +1,24 @@
+# Local hamster saves, settings (including API keys), and exported backups
+/data/
+cyber_hamster_backup*.json
+*.json.tmp
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+
+# Editors and Windows
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+*.log

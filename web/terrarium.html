@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>E-Hamster</title>
+  <link rel="stylesheet" href="shared/styles.css" />
+</head>
+<body class="terrarium-body">
+  <!-- 顶部窄金属栏 -->
+  <div class="titlebar">
+    <div class="title-left">
+      <div class="led-dot"></div>
+      <strong id="hdrName">E-Hamster</strong>
+      <span id="hdrMeta" class="meta-tag">未领养</span>
+      <span class="seed-readout">
+        <canvas class="px-icon" width="14" height="14" data-pxicon="seed"></canvas>
+        <span id="hdrSeeds">30</span>
+      </span>
+      <span id="hdrCelebrate" class="meta-tag" style="display:none;color:#ff85b8;"></span>
+    </div>
+    <div>
+      <button id="btnCollapseWidget" class="hw-btn accent">收起挂件</button>
+    </div>
+  </div>
+
+  <!-- 主视图：左侧 2.5D 生态缸 + 右侧暗钢面板 -->
+  <div class="main-layout">
+    <div class="stage-pane" id="stagePane">
+      <canvas id="terrariumCanvas"></canvas>
+      <div id="toastBar" class="toast-bar"></div>
+
+      <div class="stage-toolbar">
+        <div class="tool-group">
+          <button id="toolHand" class="tool-key active" title="点击抚摸 · 移近吸引目光 · 双击玻璃轻敲">
+            <canvas class="px-icon" width="14" height="14" data-pxicon="hand"></canvas>
+            <span>抚摸</span>
+          </button>
+          <button id="toolShovel" class="tool-key" title="在垫料上来回划拉清理木屑">
+            <canvas class="px-icon" width="14" height="14" data-pxicon="shovel"></canvas>
+            <span>木屑铲</span>
+          </button>
+          <div id="dragSeed" class="tool-key draggable" draggable="true" title="按住拖到仓鼠身上投喂（消耗 6 瓜子）">
+            <canvas class="px-icon" width="14" height="14" data-pxicon="seed"></canvas>
+            <span>拖喂瓜子 · 6</span>
+          </div>
+          <div id="dragMed" class="tool-key draggable" draggable="true" style="display:none;border-left-color:#38c976;" title="拖到仓鼠身上喂药">
+            <canvas class="px-icon" width="14" height="14" data-pxicon="pill"></canvas>
+            <span id="dragMedLabel">喂药</span>
+          </div>
+        </div>
+        <span class="muted" id="clockMode">夜行作息</span>
+      </div>
+    </div>
+
+    <!-- 右侧窄暗钢控制栏 -->
+    <aside class="sidebar">
+      <div class="tab-strip">
+        <button class="tab-btn active" data-tab="vitals">照料</button>
+        <button class="tab-btn" data-tab="chat">搭话</button>
+        <button class="tab-btn" data-tab="diary">日记</button>
+        <button class="tab-btn" data-tab="memorial">纪念</button>
+        <button class="tab-btn" data-tab="settings">设置</button>
+        <button class="tab-btn locked" title="二期开放" disabled>粮仓</button>
+      </div>
+
+      <!-- 1. 照料 -->
+      <section class="tab-body active" id="tab-vitals">
+        <div class="panel-sec">
+          <div class="sec-head">
+            <span>体征</span>
+            <span id="weightBadge">28.0g · 标准</span>
+          </div>
+          <div class="vital-row"><span class="vital-label">饱食</span><div class="bar-track"><div id="barHunger" class="bar-fill" style="background:#e8a948"></div></div><span id="valHunger" class="vital-val">80</span></div>
+          <div class="vital-row"><span class="vital-label">水分</span><div class="bar-track"><div id="barThirst" class="bar-fill" style="background:#47b8e8"></div></div><span id="valThirst" class="vital-val">85</span></div>
+          <div class="vital-row"><span class="vital-label">清洁</span><div class="bar-track"><div id="barClean" class="bar-fill" style="background:#38c976"></div></div><span id="valClean" class="vital-val">90</span></div>
+          <div class="vital-row"><span class="vital-label">健康</span><div class="bar-track"><div id="barHealth" class="bar-fill" style="background:#2fb886"></div></div><span id="valHealth" class="vital-val">96</span></div>
+          <div class="vital-row"><span class="vital-label">压力</span><div class="bar-track"><div id="barStress" class="bar-fill" style="background:#e05282"></div></div><span id="valStress" class="vital-val">12</span></div>
+          <div class="vital-row"><span class="vital-label">心情</span><div class="bar-track"><div id="barMood" class="bar-fill" style="background:#38d9e8"></div></div><span id="valMood" class="vital-val">78</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid #222b3e;">
+            <span id="vitalAlert" class="muted">平稳</span>
+            <button id="btnCheckup" class="hw-btn">体检</button>
+          </div>
+        </div>
+
+        <div class="panel-sec">
+          <div class="sec-head">
+            <span>操作</span>
+            <span id="lidStatus">顶盖 100%</span>
+          </div>
+          <div class="btn-grid">
+            <button class="key-btn" id="btnFoodMain"><span>添主粮</span><span class="cost">-4</span></button>
+            <button class="key-btn" id="btnFoodCheap"><span>压缩粮</span><span class="cost">0</span></button>
+            <button class="key-btn" id="btnWater"><span>换清水</span><span class="cost">0</span></button>
+            <button class="key-btn" id="btnSand"><span>换浴沙</span><span class="cost">-3</span></button>
+            <button class="key-btn" id="btnWeld"><span>补顶盖</span><span class="cost">-10</span></button>
+            <button class="key-btn" id="btnTrap"><span>诱捕笼</span><span class="cost">-15</span></button>
+          </div>
+          <div id="medBox" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid #232c40;">
+            <div class="muted" id="medHint" style="margin-bottom:6px;color:#e89595;"></div>
+            <div class="btn-grid">
+              <button class="key-btn" data-med="med_wet_tail"><span>湿尾药</span><span class="cost">-18</span></button>
+              <button class="key-btn" data-med="med_skin"><span>皮肤膏</span><span class="cost">-12</span></button>
+              <button class="key-btn" data-med="med_cheek"><span>消炎滴剂</span><span class="cost">-14</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-sec">
+          <div class="sec-head"><span>今日记录</span><span id="apmReadout">0 APM</span></div>
+          <div class="kv-grid">
+            <div class="kv-item"><span>敲击</span><span id="statKeys">0</span></div>
+            <div class="kv-item"><span>跑轮</span><span id="statMeters">0.0m</span></div>
+            <div class="kv-item"><span>产瓜子</span><span id="statEarned">0</span></div>
+            <div class="kv-item"><span>粮/水</span><span id="statSupplies">85/90</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 搭话 -->
+      <section class="tab-body" id="tab-chat">
+        <div class="panel-sec">
+          <div class="sec-head">
+            <span>性情印记</span>
+            <span id="aiModeBadge">本地</span>
+          </div>
+          <div id="traitWrap" class="trait-wrap"><span class="muted">尚无明显印记</span></div>
+        </div>
+
+        <div class="panel-sec" style="flex:1;display:flex;flex-direction:column;gap:7px;min-height:0;">
+          <div id="chatLog" class="chat-log"></div>
+          <div class="quick-row">
+            <button class="quick-btn" data-quick="praise" data-text="今天挺乖啊">夸一句</button>
+            <button class="quick-btn" data-quick="mock_fat" data-text="你是不是又胖了">嫌它胖</button>
+            <button class="quick-btn" data-quick="apologize" data-text="刚才对不住啦">赔个礼</button>
+            <button class="quick-btn" data-quick="check_in" data-text="在忙活啥呢">问问它</button>
+          </div>
+          <div class="input-row">
+            <input id="chatInput" class="hw-input" placeholder="说点什么……" />
+            <button id="btnSendChat" class="hw-btn accent">发送</button>
+          </div>
+        </div>
+
+        <div class="panel-sec">
+          <div class="sec-head"><span>记事旧账</span></div>
+          <div id="memoList" class="muted" style="line-height:1.6;max-height:80px;overflow-y:auto;"></div>
+        </div>
+      </section>
+
+      <!-- 3. 日记 -->
+      <section class="tab-body" id="tab-diary">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="muted">次日打开自动补全前一日草稿</span>
+          <button id="btnPeekDiary" class="hw-btn accent">偷看今日日记</button>
+        </div>
+        <div id="diaryDraftWrap"></div>
+        <div id="diaryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
+      <!-- 4. 纪念 -->
+      <section class="tab-body" id="tab-memorial">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="muted">历代仓鼠归档</span>
+          <button id="btnAdoptNext" class="hw-btn accent" style="display:none;">领养新鼠</button>
+        </div>
+        <div id="memorialList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
+      <!-- 5. 设置 -->
+      <section class="tab-body" id="tab-settings">
+        <div class="panel-sec">
+          <div class="sec-head"><span>基础</span></div>
+          <div class="set-row">
+            <label>声音反馈</label>
+            <input type="checkbox" id="setSoundEnabled" />
+          </div>
+          <div class="set-row">
+            <label>音量</label>
+            <input type="range" id="setSoundVolume" min="0" max="1" step="0.05" style="width:110px;" />
+          </div>
+          <div class="set-row">
+            <label>时间倍率</label>
+            <select id="setTimeScale" class="hw-select" style="width:116px;">
+              <option value="1">1x 现实</option>
+              <option value="5">5x 加速</option>
+              <option value="20">20x 调试</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-sec">
+          <div class="sec-head"><span>桌面挂件</span></div>
+          <div class="set-row">
+            <label>尺寸</label>
+            <select id="setWidgetSize" class="hw-select" style="width:116px;">
+              <option value="small">小 (130)</option>
+              <option value="medium">中 (160)</option>
+              <option value="large">大 (200)</option>
+            </select>
+          </div>
+          <div class="set-row">
+            <label>鼠标穿透 (Ctrl+Alt+H)</label>
+            <input type="checkbox" id="setClickThrough" />
+          </div>
+          <div class="set-row">
+            <label>久坐鼠饼提醒</label>
+            <input type="checkbox" id="setSedentaryEnabled" />
+          </div>
+          <div class="set-row">
+            <label>提醒阈值 (分钟)</label>
+            <input type="number" id="setSedentaryMinutes" class="hw-input" min="5" max="180" style="width:72px;" />
+          </div>
+          <div class="set-row">
+            <label>全局键鼠发电</label>
+            <input type="checkbox" id="setGlobalHook" />
+          </div>
+          <div class="set-row">
+            <label>开机自启</label>
+            <input type="checkbox" id="setAutoStart" />
+          </div>
+        </div>
+
+        <div class="panel-sec">
+          <div class="sec-head"><span>模型接口</span></div>
+          <div class="set-row">
+            <label>对话生成</label>
+            <select id="setAiMode" class="hw-select" style="width:130px;">
+              <option value="offline">本地内置</option>
+              <option value="openai">自定义 API</option>
+            </select>
+          </div>
+          <div class="set-col">
+            <label class="muted">Base URL</label>
+            <input id="setApiBase" class="hw-input" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="set-col">
+            <label class="muted">API Key</label>
+            <input id="setApiKey" type="password" class="hw-input" placeholder="sk-..." />
+          </div>
+          <div class="set-col">
+            <label class="muted">Model</label>
+            <input id="setApiModel" class="hw-input" placeholder="gpt-4o-mini" />
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button id="btnSaveSettings" class="hw-btn accent" style="flex:1;">保存设置</button>
+            <button id="btnTestApi" class="hw-btn">测试</button>
+          </div>
+          <div id="apiTestMsg" class="muted" style="margin-top:5px;"></div>
+        </div>
+
+        <div class="panel-sec">
+          <div class="sec-head"><span>存档</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+            <button id="btnOpenDataDir" class="hw-btn">目录</button>
+            <button id="btnExportSave" class="hw-btn">导出</button>
+            <button id="btnImportSave" class="hw-btn">导入</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- 领养登记（使用真实 32-bit 像素仓鼠立绘，无 Emoji） -->
+  <div id="adoptModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px;color:#e2e8f0;">领养登记</div>
+      <div class="muted">挑一只带回生态缸。记得添粮换水，熟睡时别乱戳。</div>
+      <div class="breed-grid" id="breedGrid">
+        <div class="breed-card selected" data-breed="three_stripe">
+          <canvas width="64" height="58" class="px-icon" data-pxicon="breed_three_stripe"></canvas>
+          <div><strong>三线野灰</strong></div>
+          <div class="muted">背纹经典</div>
+        </div>
+        <div class="breed-card" data-breed="silver_fox">
+          <canvas width="64" height="58" class="px-icon" data-pxicon="breed_silver_fox"></canvas>
+          <div><strong>雪白银狐</strong></div>
+          <div class="muted">通体雪白</div>
+        </div>
+        <div class="breed-card" data-breed="golden_bear">
+          <canvas width="64" height="58" class="px-icon" data-pxicon="breed_golden_bear"></canvas>
+          <div><strong>奶油金丝熊</strong></div>
+          <div class="muted">体型偏大</div>
+        </div>
+      </div>
+      <div class="set-col">
+        <label class="muted">名字</label>
+        <input id="adoptNameInput" class="hw-input" maxlength="14" placeholder="起个名字" value="大福" />
+      </div>
+      <button id="btnConfirmAdopt" class="hw-btn accent" style="width:100%;padding:8px;margin-top:6px;">放入生态缸</button>
+    </div>
+  </div>
+
+  <script src="qwebchannel.js"></script>
+  <script src="shared/audio.js"></script>
+  <script src="shared/pixel_art.js"></script>
+  <script src="terrarium_canvas.js"></script>
+  <script src="terrarium_ui.js"></script>
+</body>
+</html>
